@@ -236,7 +236,7 @@ always @(posedge clk ) begin
         zero_valid <= 1'b0;
     end
     else begin
-        zero_valid <= (fifo_m_valid & fifo_m_ready & (!first_flag)) | (zero_cnt > 6'd16) | zero_16;
+        zero_valid <= (fifo_m_valid & fifo_m_ready & (!first_flag)) | (zero_cnt > 6'd16) | zero_16 | ((zero_cnt == 6'd16) && (t_data != 12'd0));
     end
 end
 
