@@ -1,0 +1,1 @@
+python ./calc_psnr_ssim.py ./img
