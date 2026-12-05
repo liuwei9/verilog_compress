@@ -56,10 +56,12 @@ end
 // end
 
 jpeg_top #(
-    .MAX_IMG_H       (MAX_IMG_H     ),
-    .MAX_IMG_W       (MAX_IMG_W     ),
-    .QUANT_LUM_PATH  (QUANT_LUM_PATH),
-    .DIV_LUM_PATH    (DIV_LUM_PATH  )
+    .MAX_IMG_H        (MAX_IMG_H       ),
+    .MAX_IMG_W        (MAX_IMG_W       ),
+    .QUANT_LUM_PATH   (QUANT_LUM_PATH  ),
+    .DIV_LUM_PATH     (DIV_LUM_PATH    ),
+    .QUANT_CHROM_PATH (QUANT_CHROM_PATH),
+    .DIV_CHROM_PATH   (DIV_CHROM_PATH  )
 ) jpeg_top_inst (
     .clk              (clk              ),
     .rst              (rst              ),
