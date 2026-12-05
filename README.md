@@ -25,13 +25,16 @@
 verilog_compress/
 ├── jpeg/                        # JPEG 编码器
 │   ├── document/                # ITU-T.81 标准文档、设计文档
+│   ├── img/                     # 压缩性能曲线图（README 引用）
 │   └── verilog/
 │       ├── gray/                # 灰度图 JPEG 编码器（完整链路）
 │       │   ├── src/
-│       │   └── sim/
+│       │   ├── sim/
+│       │   └── test_img/        # 仿真激励 BMP 与编码输出样例
 │       └── rgb/                 # 彩色图 JPEG 编码器（YUV444）
 │           ├── src/
-│           └── sim/
+│           ├── sim/
+│           └── test_img/        # 仿真激励 BMP 与编码输出样例
 └── gzip/                        # gzip 压缩（DEFLATE）
     ├── document/                # LZ77 算法原理笔记、RFC1951/1952
     └── verilog/src/
@@ -40,7 +43,7 @@ verilog_compress/
 各算法的设计细节请见对应目录下的 README：
 
 - [JPEG 编码器设计说明](jpeg/README.md)
-- [gzip 压缩器设计说明](gzip/README.md)
+- [gzip 压缩器设计说明](gzip/document/gzip.md)
 
 ## 参考资料
 
