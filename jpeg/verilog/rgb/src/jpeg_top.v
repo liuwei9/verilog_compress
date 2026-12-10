@@ -1,6 +1,7 @@
 module jpeg_top #(
     parameter MAX_IMG_H      = 1080,
     parameter MAX_IMG_W      = 1920,
+    parameter YUV            = "YUV444", //YUV444, YUV422
     parameter QUANT_LUM_PATH = "quantLumMatrix.mem",
     parameter DIV_LUM_PATH   = "divLumMatrix.mem" ,
     parameter QUANT_CHROM_PATH = "quantChromMatrix.mem",
@@ -104,7 +105,8 @@ jpeg_head_yuv444 jpeg_head_yuv444_inst(
 
 jpeg_in_buf_top #(
     .IMG_H (MAX_IMG_H),
-    .IMG_W (MAX_IMG_W)
+    .IMG_W (MAX_IMG_W),
+    .YUV   (YUV      )
 ) jpeg_in_buf_top_inst (
     .clk              (clk              ),
     .rst              (rst              ),

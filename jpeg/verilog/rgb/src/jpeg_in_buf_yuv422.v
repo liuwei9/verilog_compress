@@ -75,6 +75,7 @@ reg [63:0] rdata_t [7:0];
 reg [5:0] rd_cnt;
 reg [5:0] rd_cnt_ff [3:0];
 reg [1:0] r_time;
+reg       r_time_flag;//0->y0, 1->y1,cb,cr
 reg [1:0] r_time_ff [11:0];
 reg       r_row_last;
 reg [1:0] r_row_last_ff;
@@ -377,13 +378,21 @@ always @(posedge clk ) begin
     end
     else begin
         if(ren)begin
-            raddr <= raddr + 1'b1;
+            if(r_time == 2'b00)begin
+                raddr <= raddr + 1'b1;
+            end
+            else begin
+                raddr <= raddr + 1'b2;
+            end           
         end
         else if((raddr == wlen) && (&rd_cnt))begin
             raddr <= {{DP_W}{1'b0}};
         end
-        else if(((r_time_ff[0] == 2'b00) || (r_time_ff[1] == 2'b01)) && (m_valid == 1'b1))begin
+        else if(r_time_ff[0] == 2'b00)begin
             raddr <= raddr_last;
+        end
+        else if(r_time_ff[1] == 2'b01)begin
+            raddr <= raddr_last + 1'b1;
         end
     end
 end
@@ -409,13 +418,29 @@ always @(posedge clk ) begin
         end
         else begin
             if(&rd_cnt)begin
-                if(r_time == 2'b10)begin
+                if((r_time == 2'b10) || (r_time_flag == 1'b0))begin
                     r_time <= 2'd0;
                 end
                 else begin
                     r_time <= r_time + 2'd1;
                 end                
             end
+        end
+    end
+end
+
+always @(posedge clk ) begin
+    if(rst)begin
+        r_time_flag <= 1'b0;
+    end
+    else begin
+        if(&rd_cnt)begin
+            if(r_time == 2'b10)begin
+                r_time_flag <= 1'b0;
+            end
+            else begin
+                r_time_flag <= 1'b1;
+            end                
         end
     end
 end
@@ -469,7 +494,7 @@ generate
                         rdata_t[i] <= {rdata[i][15:8], rdata_t[i][63:8]};
                     end
                     2'b10: begin
-                        rdata_t[i] <= {rdata[i][23:16], rdata_t[i][63:8]};
+                        rdata_t[i] <= {rdata[i][15:8], rdata_t[i][63:8]};
                     end
                     default: begin
                         rdata_t[i] <= {rdata[i][7:0], rdata_t[i][63:8]};
