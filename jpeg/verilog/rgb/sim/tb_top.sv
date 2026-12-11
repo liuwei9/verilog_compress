@@ -5,15 +5,16 @@ module tb_top (
 logic clk;
 logic rst;
 
-parameter MAX_IMG_H        = 720 ;
-parameter MAX_IMG_W        = 1280;
+parameter MAX_IMG_H        = 1080;
+parameter MAX_IMG_W        = 1920;
+parameter YUV              = "YUV444"; //YUV444, YUV422
 parameter QUANT_LUM_PATH   = "E:/jpeg/jpeg_ku5p/user/src/jpeg/common/quantLumMatrix.mem";
 parameter DIV_LUM_PATH     = "E:/jpeg/jpeg_ku5p/user/src/jpeg/common/divLumMatrix.mem"  ;
 parameter QUANT_CHROM_PATH = "E:/jpeg/jpeg_ku5p/user/src/jpeg/common/quantChromMatrix.mem";
 parameter DIV_CHROM_PATH   = "E:/jpeg/jpeg_ku5p/user/src/jpeg/common/divChromMatrix.mem"  ;
 
-logic [15:0]   cfg_img_h    = 720  ;
-logic [15:0]   cfg_img_w    = 1280 ;
+logic [15:0]   cfg_img_h    = 1080  ;
+logic [15:0]   cfg_img_w    = 1920 ;
 logic [6:0]    cfg_quality  = 10   ;
 logic          jpeg_start   = 0    ;
 logic [31:0]   s_data         ;
@@ -38,26 +39,27 @@ initial begin
     rst = 1'b0;
 end
 
-string jpeg_path_pre = "E:/python_image_sim/pythonProject/jpeg/img/dut_jpeg";
+string jpeg_path_pre = "E:/python_image_sim/pythonProject/jpeg/img/butterfly";
 string jpeg_path;
 integer quality_i;
-initial begin
-    load_img("E:/python_image_sim/pythonProject/jpeg/img/dut_img.bmp");
-    for (quality_i = 5; quality_i <= 100; quality_i = quality_i + 5) begin
-        do_sim(quality_i);
-    end
-    $finish;
-end
+ initial begin
+     load_img("E:/python_image_sim/pythonProject/jpeg/img/butterfly.bmp");
+     for (quality_i = 5; quality_i <= 100; quality_i = quality_i + 5) begin
+         do_sim(quality_i);
+     end
+     $finish;
+ end
 
-// initial begin
-//     load_img("E:/python_image_sim/pythonProject/jpeg/img/dut_img.bmp");
-//     do_sim(40);
-//     $finish;
-// end
+//initial begin
+//    load_img("E:/python_image_sim/pythonProject/jpeg/img/dut_img.bmp");
+//    do_sim(50);
+//    $finish;
+//end
 
 jpeg_top #(
     .MAX_IMG_H        (MAX_IMG_H       ),
     .MAX_IMG_W        (MAX_IMG_W       ),
+    .YUV              (YUV             ),
     .QUANT_LUM_PATH   (QUANT_LUM_PATH  ),
     .DIV_LUM_PATH     (DIV_LUM_PATH    ),
     .QUANT_CHROM_PATH (QUANT_CHROM_PATH),
@@ -82,9 +84,9 @@ jpeg_top #(
     .m_data_last      (m_data_last      )
 );
 
-integer fp;
-logic [7:0] mem [MAX_IMG_H * MAX_IMG_W * 4 - 1:0];
-logic [7:0] file_header [53:0];
+integer fp_read;
+bit [7:0] mem [0:MAX_IMG_W * 4- 1];
+bit [7:0] file_header [53:0];
 integer head_len;
 integer file_len;
 integer row_cnt = 0;
@@ -96,17 +98,17 @@ integer pix_index = 0;
 
 task automatic load_img;
     input string img_path;  
-    fp = $fopen(img_path, "rb");
-    if(fp == 0)begin
+    fp_read = $fopen(img_path, "rb");
+    if(fp_read == 0)begin
         $display("Filed to open %s", img_path);
         $finish;
     end
     repeat(20) @(posedge clk);
-    head_len = $fread(file_header, fp);
-    file_len = $fread(mem, fp);
-    $display("file len %d", file_len);
+    head_len = $fread(file_header, fp_read);
+    // file_len = $fread(mem, fp_read);
+    // $display("file len %d", file_len);
     repeat(20) @(posedge clk);
-    $fclose(fp);
+    
     repeat(20) @(posedge clk);
     row_num <= {file_header[25], file_header[24], file_header[23], file_header[22]};
     col_num <= {file_header[21], file_header[20], file_header[19], file_header[18]};
@@ -115,9 +117,10 @@ task automatic load_img;
     col_cnt  <= 0;
     row_cnt  <= 0;
     @(posedge clk);
-
+    file_len <= row_size * row_num;
+    @(posedge clk);
 endtask
-
+integer mem_index;
 task automatic read_bmp_rgb;
     
     s_data_valid <= 1'b0;   
@@ -128,19 +131,22 @@ task automatic read_bmp_rgb;
         s_data_valid <= 1'b0;
         s_data_last  <= 1'b0;
         pix_index = file_len - row_size * (row_cnt + 32'd1);
+        $fseek(fp_read, pix_index + head_len, 0);
+        $fread(mem, fp_read, 0, row_size);
+        mem_index <= 0;
         @(posedge clk);
         for (col_cnt = 0; col_cnt < col_num; col_cnt++) begin 
             s_data_valid <= 1'b1;
             if(col_cnt == col_num - 1)
                 s_data_last <= 1'b1;
-            pix_index <= pix_index + 3;
-            s_data <= {8'd0, mem[pix_index + 2], mem[pix_index + 1], mem[pix_index]}; //{0, r g b};
+            mem_index <= mem_index + 3;
+            s_data <= {8'd0, mem[mem_index + 2], mem[mem_index + 1], mem[mem_index]}; //{0, r g b};
             do @(posedge clk); while (!s_data_ready);
         end
     end
     s_data_valid = 1'b0;   
     s_data_last  = 1'b0;
-
+    $fclose(fp_read);
 endtask
 
 function automatic void write_8_bytes(integer fp, logic [63:0] data);
