@@ -38,7 +38,7 @@ initial begin
     #500
     rst = 1'b0;
 end
-
+integer fp_read;
 string jpeg_path_pre = "E:/python_image_sim/pythonProject/jpeg/img/butterfly";
 string jpeg_path;
 integer quality_i;
@@ -47,6 +47,7 @@ integer quality_i;
      for (quality_i = 5; quality_i <= 100; quality_i = quality_i + 5) begin
          do_sim(quality_i);
      end
+     $fclose(fp_read);
      $finish;
  end
 
@@ -84,7 +85,7 @@ jpeg_top #(
     .m_data_last      (m_data_last      )
 );
 
-integer fp_read;
+
 bit [7:0] mem [0:MAX_IMG_W * 4- 1];
 bit [7:0] file_header [53:0];
 integer head_len;
@@ -146,7 +147,6 @@ task automatic read_bmp_rgb;
     end
     s_data_valid = 1'b0;   
     s_data_last  = 1'b0;
-    $fclose(fp_read);
 endtask
 
 function automatic void write_8_bytes(integer fp, logic [63:0] data);
