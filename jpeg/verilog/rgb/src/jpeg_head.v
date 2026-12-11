@@ -1,4 +1,6 @@
-module jpeg_head_yuv444 (
+module jpeg_head #(
+    parameter YUV   = "YUV444"  
+) (
     input          clk                 ,
     input          rst                 ,
 
@@ -19,6 +21,11 @@ module jpeg_head_yuv444 (
     output         jpeg_head_data_last  
 );
 localparam HEAD_CNT = 10'd25 + 10'd64 + 10'd5 + 10'd64 + 10'd465 + 10'd1;
+
+localparam [7:0] SAMPLE_FACTOR_Y = (YUV == "YUV420") ? 8'h22 :   // YUV420
+                                   (YUV == "YUV422") ? 8'h21 :   // YUV422
+                                                       8'h11;    // YUV444
+
 reg [9:0]  cnt  ;
 reg [8:0]  addr0;
 reg [12:0] addr1;
@@ -238,7 +245,7 @@ always @(posedge clk ) begin
     end
     head4[  9] <= 8'h03;
     head4[ 10] <= 8'h01;
-    head4[ 11] <= 8'h11;
+    head4[ 11] <= SAMPLE_FACTOR_Y;
     head4[ 12] <= 8'h00;
     head4[ 13] <= 8'h02;
     head4[ 14] <= 8'h11;

@@ -82,7 +82,9 @@ wire [11:0]  huffman_m_data      ;
 wire         huffman_m_data_valid;
 wire         huffman_m_data_last ;
 
-jpeg_head_yuv444 jpeg_head_yuv444_inst(
+jpeg_head #(
+    .YUV   (YUV      )
+) jpeg_head_inst (
     .clk                  (clk                 ),
     .rst                  (rst                 ),
 
