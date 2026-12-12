@@ -58,6 +58,8 @@ reg [7:0]  s_data_valid_ff;
 reg [7:0]  s_data_last_ff ; 
 reg s_data_odd;
 reg s_data_odd_valid;
+reg s_data_odd_ff;
+reg s_data_odd_valid_ff;
 
 reg  [23 : 0]       wdata;
 reg  [7:0]          wen  ;
@@ -76,6 +78,7 @@ reg [5:0] rd_cnt;
 reg [5:0] rd_cnt_ff [3:0];
 reg [1:0] r_time;
 reg       r_time_flag;//0->y0, 1->y1,cb,cr
+reg       r_time_flag_ff;
 reg [1:0] r_time_ff [11:0];
 reg       r_row_last;
 reg [1:0] r_row_last_ff;
@@ -165,8 +168,8 @@ always @(posedge clk ) begin
 end
 
 always @(posedge clk ) begin
-    pipe5_1[0] <= pipe4[0] + pipe3[0];
-    pipe5_1[1] <= pipe4[1] + pipe3[1];
+    pipe5_1[0] <= pipe4[1] + pipe3[1];
+    pipe5_1[1] <= pipe4[2] + pipe3[2];
 end
 
 always @(posedge clk ) begin
@@ -289,6 +292,17 @@ end
 
 always @(posedge clk ) begin
     if(rst)begin
+        s_data_odd_ff       <= 1'b0;
+        s_data_odd_valid_ff <= 1'b0;
+    end
+    else begin
+        s_data_odd_ff       <= s_data_odd;
+        s_data_odd_valid_ff <= s_data_odd_valid;
+    end
+end
+
+always @(posedge clk ) begin
+    if(rst)begin
         wen <= 8'b0;
     end
     else begin
@@ -309,7 +323,7 @@ always @(posedge clk ) begin
     end
     else begin
         if(|wen)begin           
-            if((s_data_valid_ff[6] & s_data_last_ff[6] & s_data_odd) || s_data_odd_valid)begin
+            if((s_data_valid_ff[7] & s_data_last_ff[7] & s_data_odd_ff) || s_data_odd_valid_ff)begin
                 waddr <= {{DP_W}{1'b0}};
             end
             else begin
@@ -323,17 +337,17 @@ always @(posedge clk ) begin
     if(rst)begin
         wlen <= {{DP_W}{1'b0}};
     end
-    else if((s_data_valid_ff[6] & s_data_last_ff[6] & s_data_odd) || s_data_odd_valid)begin
+    else if((s_data_valid_ff[7] & s_data_last_ff[7] & s_data_odd_ff) || s_data_odd_valid_ff)begin
         wlen <= {waddr[(DP_W - 1) : 3], 3'b000} + ({|waddr[2:0], 3'b000});
     end
 end
 
 always @(posedge clk ) begin
     if(s_data_odd)begin
-        wdata <= {pipe6[1], pipe6[0]}; //{Cb, Y}
+        wdata <= {pipe7   , pipe6[0]}; //{Cr, Y}
     end
     else begin
-        wdata <= {pipe7   , pipe6[0]}; //{Cr, Y}
+        wdata <= {pipe6[1], pipe6[0]}; //{Cb, Y}
     end   
 end
 
@@ -382,17 +396,14 @@ always @(posedge clk ) begin
                 raddr <= raddr + 1'b1;
             end
             else begin
-                raddr <= raddr + 1'b2;
+                raddr <= raddr + 2'd2;
             end           
         end
         else if((raddr == wlen) && (&rd_cnt))begin
             raddr <= {{DP_W}{1'b0}};
         end
-        else if(r_time_ff[0] == 2'b00)begin
+        else if(m_valid)begin
             raddr <= raddr_last;
-        end
-        else if(r_time_ff[1] == 2'b01)begin
-            raddr <= raddr_last + 1'b1;
         end
     end
 end
@@ -402,8 +413,21 @@ always @(posedge clk ) begin
         raddr_last <= {{DP_W}{1'b0}};
     end
     else begin
-        if(ren && (rd_cnt == 6'd1))begin
-            raddr_last <= raddr;
+        if(rd_cnt == 6'd9)begin
+            if(r_time == 2'b00)begin
+                if(r_time_flag_ff == 1'b0)begin
+                    raddr_last <= raddr;
+                end
+                else begin
+                    raddr_last <= raddr - 5'd16;
+                end
+            end
+            else if(r_time == 2'b01)begin
+                raddr_last <= raddr - 4'd15;
+            end
+            else begin
+                raddr_last <= raddr - 4'd1;
+            end           
         end
     end
 end
@@ -442,6 +466,15 @@ always @(posedge clk ) begin
                 r_time_flag <= 1'b1;
             end                
         end
+    end
+end
+
+always @(posedge clk ) begin
+    if(rst)begin
+        r_time_flag_ff <= 1'b0;
+    end
+    else begin
+        r_time_flag_ff <= r_time_flag;
     end
 end
 

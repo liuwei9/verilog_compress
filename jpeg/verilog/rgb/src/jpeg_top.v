@@ -266,7 +266,9 @@ jpeg_huffman jpeg_huffman_inst(
     .m_data_last      (huffman_m_data_last ) 
 );
 
-jpeg_ctrl jpeg_ctrl_inst(
+jpeg_ctrl #(
+    .YUV   (YUV      )
+) jpeg_ctrl_inst(
     .clk                 (clk                 ),
     .rst                 (rst                 ),
 
