@@ -1,6 +1,7 @@
 module jpeg_in_buf_top #(
     parameter IMG_H = 1024,
-    parameter IMG_W = 8 
+    parameter IMG_W = 8   ,
+    parameter YUV   = "YUV444"  
 ) (
     input                           clk              ,
     input                           rst              ,
@@ -94,47 +95,93 @@ jpeg_in_buf_ctrl #(
     .pang_m_data_req   (pang_m_data_req  )
 );
 
-jpeg_in_buf_yuv444 #(
-    .IMG_H (IMG_H),
-    .IMG_W (IMG_W)
-) jpeg_in_buf_ping (
-    .clk          (clk              ),
-    .rst          (rst              ),
-
-    .s_data       (ping_s_data      ),
-    .s_data_valid (ping_s_data_valid),
-    .s_data_last  (ping_s_data_last ),
-    .s_data_ready (ping_s_data_ready),
-    .s_data_done  (ping_s_data_done ),
-
-    .m_data       (ping_m_data      ),
-    .m_data_valid (ping_m_data_valid),
-    .m_data_last  (ping_m_data_last ),
-    .m_data_user  (ping_m_data_user ),
-    .m_data_end   (ping_m_data_end  ),
-    .m_data_req   (ping_m_data_req  )
-);
-
-jpeg_in_buf_yuv444 #(
-    .IMG_H (IMG_H),
-    .IMG_W (IMG_W)
-) jpeg_in_buf_pang (
-    .clk          (clk              ),
-    .rst          (rst              ),
-
-    .s_data       (pang_s_data      ),
-    .s_data_valid (pang_s_data_valid),
-    .s_data_last  (pang_s_data_last ),
-    .s_data_ready (pang_s_data_ready),
-    .s_data_done  (pang_s_data_done ),
-
-    .m_data       (pang_m_data      ),
-    .m_data_valid (pang_m_data_valid),
-    .m_data_last  (pang_m_data_last ),
-    .m_data_user  (pang_m_data_user ),
-    .m_data_end   (pang_m_data_end  ),
-    .m_data_req   (pang_m_data_req  )
-);
-
+generate
+    if(YUV == "YUV422")begin : LABEL_YUV422
+        jpeg_in_buf_yuv422 #(
+            .IMG_H (IMG_H),
+            .IMG_W (IMG_W)
+        ) jpeg_in_buf_ping (
+            .clk          (clk              ),
+            .rst          (rst              ),
+        
+            .s_data       (ping_s_data      ),
+            .s_data_valid (ping_s_data_valid),
+            .s_data_last  (ping_s_data_last ),
+            .s_data_ready (ping_s_data_ready),
+            .s_data_done  (ping_s_data_done ),
+        
+            .m_data       (ping_m_data      ),
+            .m_data_valid (ping_m_data_valid),
+            .m_data_last  (ping_m_data_last ),
+            .m_data_user  (ping_m_data_user ),
+            .m_data_end   (ping_m_data_end  ),
+            .m_data_req   (ping_m_data_req  )
+        );
+        
+        jpeg_in_buf_yuv422 #(
+            .IMG_H (IMG_H),
+            .IMG_W (IMG_W)
+        ) jpeg_in_buf_pang (
+            .clk          (clk              ),
+            .rst          (rst              ),
+        
+            .s_data       (pang_s_data      ),
+            .s_data_valid (pang_s_data_valid),
+            .s_data_last  (pang_s_data_last ),
+            .s_data_ready (pang_s_data_ready),
+            .s_data_done  (pang_s_data_done ),
+        
+            .m_data       (pang_m_data      ),
+            .m_data_valid (pang_m_data_valid),
+            .m_data_last  (pang_m_data_last ),
+            .m_data_user  (pang_m_data_user ),
+            .m_data_end   (pang_m_data_end  ),
+            .m_data_req   (pang_m_data_req  )
+        );
+    end
+    else begin : LABEL_YUV444
+        jpeg_in_buf_yuv444 #(
+            .IMG_H (IMG_H),
+            .IMG_W (IMG_W)
+        ) jpeg_in_buf_ping (
+            .clk          (clk              ),
+            .rst          (rst              ),
+        
+            .s_data       (ping_s_data      ),
+            .s_data_valid (ping_s_data_valid),
+            .s_data_last  (ping_s_data_last ),
+            .s_data_ready (ping_s_data_ready),
+            .s_data_done  (ping_s_data_done ),
+        
+            .m_data       (ping_m_data      ),
+            .m_data_valid (ping_m_data_valid),
+            .m_data_last  (ping_m_data_last ),
+            .m_data_user  (ping_m_data_user ),
+            .m_data_end   (ping_m_data_end  ),
+            .m_data_req   (ping_m_data_req  )
+        );
+        
+        jpeg_in_buf_yuv444 #(
+            .IMG_H (IMG_H),
+            .IMG_W (IMG_W)
+        ) jpeg_in_buf_pang (
+            .clk          (clk              ),
+            .rst          (rst              ),
+        
+            .s_data       (pang_s_data      ),
+            .s_data_valid (pang_s_data_valid),
+            .s_data_last  (pang_s_data_last ),
+            .s_data_ready (pang_s_data_ready),
+            .s_data_done  (pang_s_data_done ),
+        
+            .m_data       (pang_m_data      ),
+            .m_data_valid (pang_m_data_valid),
+            .m_data_last  (pang_m_data_last ),
+            .m_data_user  (pang_m_data_user ),
+            .m_data_end   (pang_m_data_end  ),
+            .m_data_req   (pang_m_data_req  )
+        );
+    end
+endgenerate
     
 endmodule
