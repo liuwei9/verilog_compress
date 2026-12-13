@@ -8,6 +8,7 @@
 | ---- | ---- | ---- | ---- |
 | JPEG（灰度） | 有损压缩 | [jpeg/verilog/gray](jpeg/verilog/gray) | 已完成，仿真验证通过 |
 | JPEG（RGB/YUV444） | 有损压缩 | [jpeg/verilog/rgb](jpeg/verilog/rgb) | 已完成，仿真验证通过 |
+| JPEG（RGB/YUV422） | 有损压缩 | [jpeg/verilog/rgb](jpeg/verilog/rgb) | 已完成，仿真验证通过 |
 | gzip | 无损压缩 | [gzip](gzip) | 开发中 |
 | JPEG LS | 无损压缩 | - | 计划中 |
 | JPEG 2000 | 有损/无损压缩 | - | 计划中 |
