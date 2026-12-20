@@ -61,12 +61,12 @@ reg s_data_odd_valid;
 reg s_data_odd_ff;
 reg s_data_odd_valid_ff;
 
-reg  [23 : 0]       wdata;
+reg  [15 : 0]       wdata;
 reg  [7:0]          wen  ;
 reg  [DP_W - 1 : 0] waddr;
 reg                 ren  ;
 reg  [DP_W - 1 : 0] raddr;
-wire [23 : 0]       rdata [7:0];
+wire [15 : 0]       rdata [7:0];
 reg  [2:0]          wcnt ;
 reg  [DP_W - 1 : 0] wlen ;
 reg  [DP_W - 1 : 0] raddr_last;
