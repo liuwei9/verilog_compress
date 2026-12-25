@@ -61,12 +61,12 @@ reg s_data_odd_valid;
 reg s_data_odd_ff;
 reg s_data_odd_valid_ff;
 
-reg  [23 : 0]       wdata;
+reg  [15 : 0]       wdata;
 reg  [7:0]          wen  ;
 reg  [DP_W - 1 : 0] waddr;
 reg                 ren  ;
 reg  [DP_W - 1 : 0] raddr;
-wire [23 : 0]       rdata [7:0];
+wire [15 : 0]       rdata [7:0];
 reg  [2:0]          wcnt ;
 reg  [DP_W - 1 : 0] wlen ;
 reg  [DP_W - 1 : 0] raddr_last;
@@ -123,8 +123,8 @@ end
 
 always @(posedge clk ) begin
     pipe2[0] <= pipe1_1[0] + pipe1_3;//Y =19595R+38470G+7471B
-    pipe2[1] <= $signed({1'b0, pipe0_2[1], 15'd0}) - $signed({1'b0, pipe1_1[1]});//Cb=-11058R-21710G+32768B+8388608
-    pipe2[2] <= $signed({1'b0, pipe0_2[0], 15'd0}) - $signed({1'b0, pipe1_1[2]});//Cr=32768R-27439G-5329B+8388608
+    pipe2[1] <= $signed({1'b0, pipe1_2[1], 15'd0}) - $signed({1'b0, pipe1_1[1]});//Cb=-11058R-21710G+32768B+8388608
+    pipe2[2] <= $signed({1'b0, pipe1_2[0], 15'd0}) - $signed({1'b0, pipe1_1[2]});//Cr=32768R-27439G-5329B+8388608
 end
 
 always @(posedge clk ) begin
