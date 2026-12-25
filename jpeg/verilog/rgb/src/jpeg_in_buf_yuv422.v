@@ -123,8 +123,8 @@ end
 
 always @(posedge clk ) begin
     pipe2[0] <= pipe1_1[0] + pipe1_3;//Y =19595R+38470G+7471B
-    pipe2[1] <= $signed({1'b0, pipe0_2[1], 15'd0}) - $signed({1'b0, pipe1_1[1]});//Cb=-11058R-21710G+32768B+8388608
-    pipe2[2] <= $signed({1'b0, pipe0_2[0], 15'd0}) - $signed({1'b0, pipe1_1[2]});//Cr=32768R-27439G-5329B+8388608
+    pipe2[1] <= $signed({1'b0, pipe1_2[1], 15'd0}) - $signed({1'b0, pipe1_1[1]});//Cb=-11058R-21710G+32768B+8388608
+    pipe2[2] <= $signed({1'b0, pipe1_2[0], 15'd0}) - $signed({1'b0, pipe1_1[2]});//Cr=32768R-27439G-5329B+8388608
 end
 
 always @(posedge clk ) begin
